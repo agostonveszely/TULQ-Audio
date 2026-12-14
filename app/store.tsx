@@ -4,7 +4,8 @@ import {motion} from 'motion/react'
 import Image from 'next/image'
 import Account,{api} from './account'
 import Player from './player'
-const links=['Plugins','Bundles','Downloads','Support','About']
+import {owner} from '../lib/team.mjs'
+const links=['Plugins','Bundles','Downloads','Support','About','Our Team']
 function Art({p}){
  return <div className={'art '+p.id}>{p.image?<Image priority width={1000} height={535} src={p.image} alt={p.name+' interface'} unoptimized={p.image.startsWith('https:')}/>:<div className="amp"><div>TULQ　{p.name}</div><b>{p.name}</b><small>CONCEPT ILLUSTRATION</small></div>}</div>
 }
@@ -23,7 +24,7 @@ export default function Store({route,catalog,releases,pages,demos,connected}){
  const versions=releases.filter(r=>!selected||r.product===p.id)
  const checkout=async ids=>{try{location.href=(await api('checkout',{ids,currency})).url}catch{set('Sign in and check that all titles are available without duplicates. Checkout requires a configured test store.')}}
  return <>
- <header><a className="logo" href="/" aria-label="TULQ Audio home">TULQ<span> AUDIO</span></a><nav>{links.map(l=><a key={l} href={'/'+l.toLowerCase()}>{l}</a>)}</nav><div className="flex items-center gap-5"><a href="/account">My account</a><a href="/cart">Cart ({cart.length})</a></div></header>
+ <header><a className="logo" href="/" aria-label="TULQ Audio home">TULQ<span> AUDIO</span></a><nav>{links.map(l=><a key={l} href={'/'+l.toLowerCase().replace(' ','-')} aria-current={route===l.toLowerCase().replace(' ','-')?'page':undefined}>{l}</a>)}</nav><div className="flex items-center gap-5"><a href="/account">My account</a><a href="/cart">Cart ({cart.length})</a></div></header>
  {copy('banner')&&<aside>{copy('banner')}</aside>}
  <main>
  {(home||selected)&&p&&<section className={'hero '+p.id}>
@@ -45,6 +46,17 @@ export default function Store({route,catalog,releases,pages,demos,connected}){
  {error&&<aside role="alert">{error}</aside>}
  {['account','admin'].includes(route)&&<section><Account admin={route==='admin'} connected={connected} releases={releases}/></section>}
  {route==='support'&&<section><h2>Support</h2><p>Include your operating system, DAW and plugin version. Keep keys and passwords private.</p>{connected?<Contact support/>:<p>Support opens with the connected store.</p>}</section>}
+ {route==='our-team'&&<section className="team">
+   <Image src="/agoston-tulok.jpg" width={1200} height={1156} priority alt="Ágoston Tulok" />
+   <div>
+     <h1>Our Team</h1>
+     <h2>{owner.name}</h2>
+     <small>{owner.role}</small>
+     <p>{owner.bio}</p>
+     <p>{owner.mission}</p>
+     <blockquote>{owner.quote}</blockquote>
+   </div>
+ </section>}
  {route==='about'&&<section><h2>About TULQ</h2><p>{copy('about')||'We make audio tools for musicians and engineers, from multiband saturation to guitar amplification.'}</p></section>}
  {['privacy','terms','refunds','eula'].includes(route)&&<section><h2>{route.toUpperCase()}</h2><small>Draft · Professional review required before launch</small><p>{copy(route)||'Policy in preparation.'}</p></section>}
  {home&&connected&&<section><h2>Studio notes</h2><p>Receive product and release emails from TULQ Audio.</p><Contact/></section>}

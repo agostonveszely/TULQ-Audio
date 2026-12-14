@@ -12,3 +12,12 @@ button,.btn{display:inline-block;padding:14px 21px;background:var(--hot);color:#
 details,article,footer{border-top:1px solid #ffffff30;padding-block:20px}input,textarea,select{background:#262522;border:1px solid #57554f;border-radius:3px;padding:12px;max-width:100%}textarea{width:100%;min-height:130px}form{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}aside{background:#292822}pre{overflow:auto;max-height:420px;padding:15px;background:#1f1f1d}canvas{width:100%;height:92px}strong{font-size:25px}code{overflow-wrap:anywhere}
 @media(max-width:800px){header{gap:20px}nav{order:3;width:100%;font-size:13px}.hero{grid-template-columns:100%;gap:30px;padding:50px 6% 96px;min-height:0}.miltiades h1{font-size:14vw}.selector button{padding:10px}section{padding-block:42px}.logo{font-size:24px}.logo span{display:none}footer{gap:16px}.art{padding:6%}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}@supports(animation-timeline:view()){section:not(.hero){animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 25%}@keyframes rise{from{opacity:.25;transform:translateY(12px)}}}}
+nav a[aria-current=page]{color:var(--hot)}
+.team{display:grid;grid-template-columns: minmax(0, 46fr) minmax(0,54fr);gap:6vw;align-items:center;max-width:1600px;margin:auto}
+.team img{width:100%;height:auto;display:block}
+.team h1,.team small{font:13px monospace;letter-spacing:.15em;text-transform:uppercase}
+.team h1{margin:0 0 2rem;color:var(--hot)}
+.team h2{margin:0 0 .6rem;font-size:clamp(38px,5vw,84px)}
+.team p{margin:1rem 0;font-size:clamp(16px,1.3vw,20px)}
+.team blockquote{margin:1.75rem 0 0;border-left:3px solid var(--hot);padding-left:1.25rem;font:italic clamp(22px,1.85vw,32px)/1.32 Georgia,serif}
+@media(max-width:800px){.team{grid-template-columns:1fr}.team img{max-width:460px;margin:auto}.team h1{margin-bottom:1rem}nav{gap:12px 16px}}
