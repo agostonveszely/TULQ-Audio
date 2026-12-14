@@ -1,0 +1,17 @@
+import {test,expect} from '@playwright/test'
+for(const width of [390,1440])test('store '+width,async({page},info)=>{
+ await page.setViewportSize({width,height:900})
+ await page.goto('/')
+ await page.getByText('Essential only').click()
+ await page.screenshot({path:info.outputPath('home.png'),fullPage:true})
+ await expect(page.locator('h1')).toHaveText('Curvy')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+ await page.getByText('Explore Curvy',{exact:false}).first().click()
+ await page.getByText('Add to cart').click()
+ await page.getByText('View cart',{exact:false}).click()
+ await page.reload()
+ await expect(page.locator('article')).toContainText('Curvy')
+ await page.getByText('Remove').click()
+ await expect(page.locator('article')).toHaveCount(0)
+ for(const path of ['plugins/miltiades','account','admin','downloads','support','bundles'])expect((await page.goto('/'+path)).status()).toBe(200)
+})
