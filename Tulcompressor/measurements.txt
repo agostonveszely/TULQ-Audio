@@ -1,0 +1,58 @@
+Hz 44100 latency 152 samples PASS unity max error 1.59178e-14
+PASS linked stereo, wall ms per second 39.917
+Hz 48000 latency 160 samples PASS unity max error 3.62803e-15
+PASS linked stereo, wall ms per second 31.7676
+Hz 88200 latency 240 samples PASS unity max error 6.39995e-15
+PASS linked stereo, wall ms per second 57.4336
+Hz 96000 latency 256 samples PASS unity max error 8.30741e-15
+PASS linked stereo, wall ms per second 103.22
+Hz 176400 latency 416 samples PASS unity max error 1.19184e-13
+PASS linked stereo, wall ms per second 191.836
+Hz 192000 latency 448 samples PASS unity max error 1.29653e-13
+PASS linked stereo, wall ms per second 150.339
+PASS filter at cutoff/centre dB -3.0103
+PASS filter at cutoff/centre dB -3.0103
+PASS filter at cutoff/centre dB 3
+PASS filter at cutoff/centre dB 6
+PASS filter at cutoff/centre dB 3
+PASS GR for +12 dB 6
+PASS GR for +12 dB 9
+PASS GR for +12 dB 10.5
+PASS GR for +12 dB 11
+PASS GR for +12 dB 11.4
+PASS 10ms attack GR 5.68909
+PASS 100ms release GR 2.0929
+PASS soft knee centre GR 0.75
+PASS 997Hz mono LUFS -15.0517
+PASS MATCH dB -6
+PASS silence rejected 0
+Drive 0 PASS H2+H3 percent 1.01472e-08
+Drive 10 PASS H2+H3 percent 1.14389
+Drive 25 PASS H2+H3 percent 7.31914
+Drive 50 PASS H2+H3 percent 22.3028
+Drive 75 PASS H2+H3 percent 31.0753
+Drive 100 PASS H2+H3 percent 32.9979
+PASS clean SAT null 0
+PASS single band delta 0.0137739
+PASS single band delta 0.0150083
+PASS single band delta 0.059211
+PASS single band delta 0.114367
+PASS single band delta 0.227537
+PASS sum of isolated SAT residuals max error 5.96046e-08
+PASS dry alignment 1
+source 997 PASS 16x peak dBTP -1.09995
+source 11000 PASS 16x peak dBTP -1.09442
+source 18000 PASS 16x peak dBTP -1.10156
+source 0 PASS 16x peak dBTP -1.07206
+source -1 PASS 16x peak dBTP -1.10003
+PASS block partition independence 1
+PASS automation and nonfinite input stress 1
+PASS external PCM dBTP -2.41186
+PASS parameter and MATCH state round trip, motor recall, interruption, reversal, frame rates, bank independence
+PASS AUv2 stereo impulse at 48 kHz, sample 160
+PASS VST3 factory Tulcompressor Audio Module Class
+PASS stereo VST3/AU impulse null within 1e-6, VST3 latency 160 samples
+PASS 500 blocks during PRE/POST and SAT/EQ switching, max error 0
+PASS simulated mouse drag during recall, fine control, double-click, limiter, input meter, ratio
+PASS MATCH active, GR needle and LED response during 950 blocks
+80 gated tone tests peak -1.08582 dBTP, over ceiling 0
