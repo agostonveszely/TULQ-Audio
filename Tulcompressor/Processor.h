@@ -13,10 +13,10 @@ struct Processor final : AudioProcessor {
                              .withOutput("Output", AudioChannelSet::stereo(), true)) {
         for (int i = 0; i < Count; i++) {
             auto s = specs[i];
-            ParameterID id{s.id, 1};
+            ParameterID id{s.id, i >= SatEqMix ? 2 : 1};
             if (i == Ratio)
                 params[i] = new AudioParameterChoice(id, s.id, {"2:1", "4:1", "8:1", "12:1", "20:1"}, 1);
-            else if (i == Match || i == Limit)
+            else if (i == Match || i == Limit || i >= BypassInput)
                 params[i] = new AudioParameterBool(id, s.id, false);
             else {
                 NormalisableRange<float> r(s.lo, s.hi);
@@ -80,7 +80,8 @@ struct Processor final : AudioProcessor {
         x.setAttribute("eqView", int(eq));
         x.setAttribute("inputMeter", int(input));
         float pending = engine.recall.load();
-        if (engine.status == 2 || std::abs(pending) <= 12)
+        if (params[Match]->getValue() > .5f && (engine.status == 2 || std::abs(pending) <= 12 ||
+                                                (engine.status == 1 && engine.correction.load() != 0)))
             x.setAttribute("fixedGain", double(std::abs(pending) <= 12 ? pending : engine.correction.load()));
         copyXmlToBinary(x, b);
     }

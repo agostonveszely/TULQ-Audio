@@ -19,6 +19,11 @@ enum Id {
     Match,
     Limit,
     Ceiling,
+    SatEqMix,
+    BypassInput,
+    BypassSatEq,
+    BypassComp,
+    BypassOutput,
     Count
 };
 struct Spec {
@@ -51,13 +56,47 @@ constexpr Spec specs[] = {{"Pre", -24, 24, 0, "dB"},
                           {"Output", -24, 24, 0, "dB"},
                           {"Match", 0, 1, 0, ""},
                           {"Limiter", 0, 1, 0, ""},
-                          {"Ceiling", -12, 0, -1, "dBTP"}};
+                          {"Ceiling", -12, 0, -1, "dBTP"},
+                          {"SatEqMix", 0, 100, 100, "%"},
+                          {"BypassInput", 0, 1, 0, ""},
+                          {"BypassSatEq", 0, 1, 0, ""},
+                          {"BypassComp", 0, 1, 0, ""},
+                          {"BypassOutput", 0, 1, 0, ""}};
+static_assert(sizeof(specs) / sizeof(Spec) == Count);
 using Values = std::array<float, Count>;
 inline Values defaults() {
     Values a{};
     for (int i = 0; i < Count; i++)
         a[i] = specs[i].init;
     return a;
+}
+// Endpoints are exact. Reversals begin at the last rendered sample.
+struct Fade {
+    float from = 0, value = 0, to = 0;
+    int pos = 0, length = 0;
+    void snap(float x) {
+        from = value = to = x;
+        pos = length = 0;
+    }
+    void set(float x, int samples) {
+        if (x == to)
+            return;
+        from = value;
+        to = x;
+        pos = 0;
+        length = samples;
+    }
+    float step() {
+        if (pos >= length)
+            return value;
+        if (++pos == length)
+            return value = to;
+        float t = float(pos) / length;
+        return value = from + (to - from) * t * t * (3 - 2 * t);
+    }
+};
+inline float blend(float dry, float wet, float amount) {
+    return amount == 1 ? wet : amount == 0 ? dry : (1 - amount) * dry + amount * wet;
 }
 struct Channel {
     History raw;
@@ -66,6 +105,47 @@ struct Channel {
 };
 struct Engine {
     Kernel kernel;
+    Fade matchRamp, sections[5];
+    History inputWeight;
+    int fadeSamples = 960, matchSamples = 19200;
+    bool haveFixed = false, invalidMeasurement = false;
+    std::atomic<bool> remeasure{false};
+    int useful = 0;
+    void startMatch() {
+        original.prepare(fs);
+        processed.prepare(fs);
+        useful = 0;
+        invalidMeasurement = false;
+        // Freeze the applied level even if a previous ramp was still running.
+        matchRamp.snap(matchDb);
+        correction = matchDb;
+        status = 1;
+    }
+    void measure(const float *dry, const float *wet, int n) {
+        int previous = original.index;
+        original.add(dry, n, tenth);
+        processed.add(wet, n, tenth);
+        if (previous == original.index)
+            return;
+        if (original.parts[previous] > 1e-6 && processed.parts[previous] > 1e-6)
+            ++useful;
+        if (original.index != 50)
+            return;
+        double a = original.integrated(), b = processed.integrated();
+        if (!invalidMeasurement && useful >= 5 && std::isfinite(a) && std::isfinite(b) && a > -60 && b > -60) {
+            float result = float(std::clamp(a - b, -12., 12.));
+            correction = result;
+            matchRamp.set(result, matchSamples);
+            haveFixed = true;
+            status = 2;
+        } else if (haveFixed)
+            status = 2;
+        else {
+            correction = 0;
+            matchRamp.set(0, matchSamples);
+            status = 0;
+        }
+    }
     Channel ch[2];
     Compressor comp;
     Limiter limiter;
@@ -82,6 +162,9 @@ struct Engine {
     void prepare(double rate) {
         fs = std::clamp(rate, 44100., 192000.);
         tenth = int(std::round(fs * .1));
+        fadeSamples = int(std::round(fs * .020));
+        matchSamples = int(std::round(fs * .400));
+        inputWeight = {};
         for (auto &c : ch)
             c = {};
         limiter.prepare(fs);
@@ -95,7 +178,7 @@ struct Engine {
         int freq[] = {120, 500, 2000, 6000};
         for (int i = 0; i < 4; i++)
             cross[i] = design(LP, fs, freq[i]);
-        if (status.load() == 2 && recall.load() == -100)
+        if ((status.load() == 2 || (status.load() == 1 && haveFixed)) && recall.load() == -100)
             recall = correction.load();
         matching = false;
         for (auto &m : meters)
@@ -133,26 +216,42 @@ struct Engine {
         constexpr float ratios[] = {2, 4, 8, 12, 20};
         target[Ratio] = 1 - 1 / ratios[int(target[Ratio] + .5f)];
         float saved = recall.exchange(-100);
+        bool restart = remeasure.exchange(false);
         if (target[Match] < .5f) {
             matching = false;
             status = 0;
             correction = 0;
-        } else if (saved >= -12 && saved <= 12) {
+            haveFixed = false;
+            matchRamp.set(0, matchSamples);
+        } else if (std::isfinite(saved) && saved >= -12 && saved <= 12) {
             matching = true;
+            haveFixed = true;
             correction = saved;
             status = 2;
-        } else if (!matching || saved == 99) {
+            matchRamp.set(saved, matchSamples);
+        } else if (!matching || restart || saved == 99) {
+            if (first) {
+                matchDb = 0;
+                haveFixed = false;
+            }
             matching = true;
-            original.prepare(fs);
-            processed.prepare(fs);
-            correction = 0;
-            status = 1;
+            startMatch();
+        }
+        for (int k = 0; k < 5; k++) {
+            float active = k == 4 ? float(target[Limit] >= .5f) : float(target[BypassInput + k] < .5f);
+            if (first)
+                sections[k].snap(active);
+            else
+                sections[k].set(active, fadeSamples);
         }
         if (first) {
             v = target;
             highOn = v[Hp] > 20;
             lowOn = v[Lp] < 20000;
             matchDb = correction;
+            matchRamp.snap(matchDb);
+            for (int i = 0; i < 33; i++)
+                inputWeight.add(sections[0].value);
             first = false;
         }
         float peak[6]{};
@@ -169,11 +268,16 @@ struct Engine {
                 coefficients();
             phase &= 7;
             float x[2]{}, dry[2]{}, detector = 0;
-            pre = gain(v[Pre]);
-            post = gain(v[Post]);
+            float inputOn = sections[0].step(), satOn = sections[1].step(), compOn = sections[2].step(),
+                  outOn = sections[3].step();
+            inputWeight.add(inputOn);
+            // Interpolate paired gains in dB with the same time-aligned weight.
+            pre = gain(v[Pre] * inputOn);
+            post = gain(v[Post] * inputWeight.delay(32));
             out = gain(v[Output]);
             for (int i = 0; i < n; i++) {
                 auto &c = ch[i];
+                if (!std::isfinite(data[i][j]) && playing) invalidMeasurement=true;
                 float input = sane(data[i][j]);
                 peak[i] = std::max(peak[i], std::abs(input));
                 c.raw.add(input);
@@ -181,36 +285,32 @@ struct Engine {
                 float y = input * pre;
                 y += highOn * (float(c.hp.tick(y, hp)) - y);
                 y += lowOn * (float(c.lp.tick(y, lp)) - y);
+                y = blend(input * pre, y, inputOn);
                 y = c.sat.tick(y, drive, push, level, &v[Sat], kernel, cross, leak);
                 for (int b = 0; b < 5; b++)
                     y = float(c.eq[b].tick(y, eq[b]));
-                x[i] = y * post;
+                // Saturator already retains the aligned, post-filter dry path.
+                x[i] = blend(c.sat.in.delay(32), y, satOn * (v[SatEqMix] * .01f)) * post;
                 detector = std::max(detector, std::abs(x[i]));
             }
             float cg = comp.tick(detector, v[Threshold], v[Knee], v[Ratio], attack, release, slow);
-            for (int i = 0; i < n; i++)
-                x[i] = (dry[i] * (1 - v[Mix] * .01f) + v[Mix] * .01f * comp.colour(x[i] * cg)) * out;
-            if (status.load(std::memory_order_relaxed) == 1 && playing) {
-                original.add(dry, n, tenth);
-                processed.add(x, n, tenth);
-                if (original.index == 50) {
-                    auto a = original.integrated(), b = processed.integrated();
-                    if (a > -70 && b > -70) {
-                        correction = float(std::clamp(a - b, -12., 12.));
-                        status = 2;
-                    } else
-                        status = 0;
-                }
+            float mixed[2]{};
+            for (int i = 0; i < n; i++) {
+                float wet = blend(x[i], comp.colour(x[i] * cg), compOn);
+                mixed[i] = dry[i] * (1 - v[Mix] * .01f) + v[Mix] * .01f * wet;
+                x[i] = mixed[i] * out;
             }
-            matchDb += smooth * (correction.load(std::memory_order_relaxed) - matchDb);
+            matchDb = matchRamp.step();
+            if (status.load(std::memory_order_relaxed) == 1 && playing)
+                measure(dry, x, n);
             for (int i = 0; i < n; i++)
-                x[i] *= gain(matchDb);
-            limiter.tick(x, n, gain(v[Ceiling]), v[Limit]);
+                x[i] = blend(mixed[i], x[i] * gain(matchDb), outOn);
+            limiter.tick(x, n, gain(v[Ceiling]), sections[4].step());
             for (int i = 0; i < n; i++) {
                 data[i][j] = sane(x[i]);
                 peak[2 + i] = std::max(peak[2 + i], std::abs(data[i][j]));
             }
-            peak[4] = std::max(peak[4], comp.gr);
+            peak[4] = std::max(peak[4], comp.gr * compOn);
             peak[5] = std::max(peak[5], limiter.gr);
         }
         if (n == 1) {

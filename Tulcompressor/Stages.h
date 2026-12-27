@@ -132,7 +132,7 @@ struct Loudness {
     Coeff shelf, rlb;
     Biquad a[2], b[2];
     int count = 0, index = 0;
-    double sum = 0, parts[50]{}, blocks[46]{};
+    double sum = 0, parts[50]{}, blocks[50 - 4 + 1]{};
     void prepare(double rate) {
         *this = {};
         double k = tan(pi * 1681.974450955533 / rate), q = .7071752369554196,
@@ -145,6 +145,8 @@ struct Loudness {
         rlb = {1, -2, 1, 2 * (k * k - 1) / d, (1 - k / q + k * k) / d};
     }
     void add(const float *x, int channels, int tenth) {
+        if (index >= 50)
+            return;
         for (int i = 0; i < channels; i++) {
             double z = b[i].tick(a[i].tick(x[i], shelf), rlb);
             sum += z * z;
@@ -228,10 +230,10 @@ struct Limiter {
     void tick(float *x, int n, float ceiling, float enable) {
         float peak = 0;
         for (int i = 0; i < n; i++) {
-            peak = std::max(peak, peaks[i].tick(x[i], taps, enable > 0));
+            peak = std::max(peak, peaks[i].tick(x[i], taps, true));
         }
         float required = std::min(1.f, ceiling * .98855f / std::max(peak, 1e-12f));
-        required = 1 - enable * (1 - required);
+
         int size = window + 2;
         // Sliding minimum followed by a boxcar. Every contributing minimum
         // contains the peak corresponding to the sample leaving the delay.
@@ -252,6 +254,7 @@ struct Limiter {
         sum += double(held) - history[time % window];
         history[time % window] = held;
         float g = float(sum / window);
+        g = enable == 1 ? g : (1 - enable) + enable * g;
         gr = -db(g);
         for (int i = 0; i < n; i++) {
             float y = slot[i];

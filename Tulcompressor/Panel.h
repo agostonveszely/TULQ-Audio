@@ -27,7 +27,8 @@ struct Motor {
 struct Panel final : AudioProcessorEditor, private Timer {
     Processor &p;
     Image base;
-    Motor motors[6], scale;
+    Motor motors[6], scale, power[4];
+    static constexpr int centres[4] = {275, 675, 773, 1309};
     bool post, eq;
     int grabbed = -1, slot = -1;
     float origin = 0, startY = 0, needle = 0, speed = 0, limGR = 0, levels[2]{-90, -90}, hold[2]{-90, -90};
@@ -39,6 +40,8 @@ struct Panel final : AudioProcessorEditor, private Timer {
         for (int i = 0; i < 6; i++)
             motors[i].snap(read(idFor(i)));
         scale.snap(eq);
+        for (int i = 0; i < 4; i++)
+            power[i].snap(1 - read(BypassInput + i));
         setOpaque(true);
         setResizable(true, false);
         getConstrainer()->setFixedAspectRatio(double(W) / H);
@@ -56,6 +59,15 @@ struct Panel final : AudioProcessorEditor, private Timer {
         grabbed = slot = -1;
     }
     void sync(double now) {
+        for (int i = 0; i < 4; i++) {
+            auto &m = power[i];
+            float active = 1 - read(BypassInput + i);
+            if (m.to != active) {
+                m.move(active, now);
+                m.duration = .09;
+            }
+            m.advance(now);
+        }
         bool a = post != p.post, b = eq != p.eq;
         post = p.post;
         eq = p.eq;
@@ -116,6 +128,15 @@ struct Panel final : AudioProcessorEditor, private Timer {
         }
         g.addTransform(AffineTransform::scale(getWidth() / float(W), getHeight() / float(H)));
         g.drawImageAt(base, 0, 0);
+        for (int i = 0; i < 4; i++) {
+            float x = centres[i], light = std::clamp(power[i].value, 0.f, 1.f), y = 153 + 3 * light;
+            frame(g, {x - 22, y - 20, 44, 40}, light);
+            g.setColour(ink);
+            Path ring;
+            ring.addCentredArc(x, y + 1, 10, 10, 0, .62f, 5.66f, true);
+            g.strokePath(ring, PathStrokeType(3.2f, PathStrokeType::curved, PathStrokeType::rounded));
+            g.drawLine(x, y - 12, x, y, 3.2f);
+        }
         for (auto d : dials) {
             float t = d.id == Pre ? motors[0].value : read(d.id);
             g.setColour(ink.withAlpha(.6f));
@@ -208,6 +229,13 @@ struct Panel final : AudioProcessorEditor, private Timer {
         sync(clockNow());
         float x = e.position.x * W / getWidth(), y = e.position.y * H / getHeight();
         auto hit = [&](float l, float t, float w, float h) { return Rect(l, t, w, h).contains(x, y); };
+        for (int i = 0; i < 4; i++)
+            if (hit(centres[i] - 24, 129, 48, 53)) {
+                press(BypassInput + i, 1 - read(BypassInput + i));
+                sync(clockNow());
+                repaint();
+                return;
+            }
         if (hit(75, 130, 176, 65))
             p.post = x < 135 ? false : x > 190 ? true : !post;
         else if (hit(420, 130, 95, 58))
@@ -217,8 +245,8 @@ struct Panel final : AudioProcessorEditor, private Timer {
         else if (hit(1167, 165, 83, 292))
             press(Ratio, std::min(4, int((y - 165) / 59)) * .25f);
         else if (hit(1493, 453, 100, 62)) {
-            if (read(Match) > .5f && p.engine.status == 0)
-                p.engine.recall = 99;
+            if (read(Match) > .5f && (p.engine.status == 0 || e.mods.isShiftDown()))
+                p.engine.remeasure = true;
             else
                 press(Match, 1 - read(Match));
         } else if (hit(1307, 608, 110, 60))

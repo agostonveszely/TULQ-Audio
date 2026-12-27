@@ -57,17 +57,13 @@ struct Dial {
     const char *title;
     const char *unit;
 };
-constexpr Dial dials[] = {{Pre, 170, 373, 78, "INPUT", "dB"},
-                          {Hp, 88, 668, 36, "HPF", "Hz"},
-                          {Lp, 246, 668, 36, "LPF", "Hz"},
-                          {Drive, 527, 706, 63, "DRIVE", "%"},
-                          {Threshold, 956, 527, 66, "THRESHOLD", "dBFS"},
-                          {Attack, 824, 714, 35, "ATTACK", "ms"},
-                          {Release, 998, 714, 35, "RELEASE", "ms"},
-                          {Knee, 1172, 714, 35, "KNEE", "dB"},
-                          {Output, 1460, 282, 78, "OUTPUT", "dB"},
-                          {Mix, 1372, 486, 42, "MIX", "%"},
-                          {Ceiling, 1547, 701, 48, "CEILING", "dBTP"}};
+constexpr Dial dials[] = {
+    {Pre, 170, 373, 78, "INPUT", "dB"},     {Hp, 88, 668, 36, "HPF", "Hz"},
+    {Lp, 246, 668, 36, "LPF", "Hz"},        {Drive, 425, 694, 53, "DRIVE", "%"},
+    {SatEqMix, 617, 694, 53, "MIX", "%"},   {Threshold, 956, 527, 66, "THRESHOLD", "dBFS"},
+    {Attack, 824, 714, 35, "ATTACK", "ms"}, {Release, 998, 714, 35, "RELEASE", "ms"},
+    {Knee, 1172, 714, 35, "KNEE", "dB"},    {Output, 1460, 282, 78, "OUTPUT", "dB"},
+    {Mix, 1372, 486, 42, "MIX", "%"},       {Ceiling, 1547, 701, 48, "CEILING", "dBTP"}};
 inline float angle(float t) { return float((t - .5) * 1.5 * pi); }
 inline void radial(G &g, float x, float y, float t, float from, float to, float thick) {
     float s = std::sin(angle(t)), c = -std::cos(angle(t));
@@ -75,14 +71,14 @@ inline void radial(G &g, float x, float y, float t, float from, float to, float 
 }
 inline void dialBase(G &g, Dial d) {
     auto [id, x, y, r, title, unit] = d;
-    int steps = (id == Drive || id == Mix) ? 10 : r > 55 ? 12 : 6;
+    int steps = (id == Drive || id == Mix || id == SatEqMix) ? 10 : r > 55 ? 12 : 6;
     label(g, title, x, y - r - (id == Threshold ? 55 : r > 55 ? 58 : 51), r > 70 ? 34 : 27);
     label(g, unit, x, y + r + (id == Threshold ? 12 : 28), id == Threshold ? 19 : 23);
     for (int i = 0; i <= steps * 2; i++) {
         float t = float(i) / (steps * 2);
         g.setColour(ink);
         radial(g, x, y, t, r + 4, r + (i % 2 ? 10 : 17), i % 2 ? 1.4f : 2.4f);
-        if (i % (steps == 12 ? 4 : 2) || (id == Mix && i % 4 != 0))
+        if (i % (steps == 12 ? 4 : 2) || (steps == 10 && i % 4 != 0))
             continue;
         auto s = specs[id];
         float z = s.log ? s.lo * std::pow(s.hi / s.lo, t) : s.lo + t * (s.hi - s.lo);
