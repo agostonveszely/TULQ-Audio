@@ -1,5 +1,6 @@
 #include "Panel.h"
 #include <iostream>
+#include <fstream>
 using namespace tulq;
 int main(int argc, char **argv) {
     ScopedJuceInitialiser_GUI gui;
@@ -42,6 +43,9 @@ int main(int argc, char **argv) {
         if (m.value != 1)
             return 5;
     }
+    panel.press(SatEqMix, .38f);
+    for (int id = BypassInput; id <= BypassOutput; id++)
+        panel.press(id, 1);
     MemoryBlock state;
     panel.press(Match, 1);
     p.engine.correction = -4.5f;
@@ -61,6 +65,9 @@ int main(int argc, char **argv) {
             return 7;
     std::cout << "PASS parameter and MATCH state round trip, motor recall, interruption, reversal, frame "
                  "rates, bank independence\n";
+    for (int id = BypassInput; id <= BypassOutput; id++)
+        panel.press(id, 0);
+    panel.press(SatEqMix, 1);
     if (argc > 1) {
         panel.setSize(W, H);
         p.post = false;
@@ -93,6 +100,14 @@ int main(int argc, char **argv) {
         ui.mouseDown(e);
         ui.mouseUp(e);
     };
+    for (int i = 0; i < 4; i++) {
+        click(Panel::centres[i], i == 2 ? 136 : 155);
+        if (ui.read(BypassInput + i) != 1)
+            return 17;
+        click(Panel::centres[i], i == 2 ? 136 : 155);
+        if (ui.read(BypassInput + i) != 0)
+            return 18;
+    }
     for (int k : {Pre, Post, Drive, Sat, Eq, Threshold}) {
         float val = .3f + k * .016f;
         ui.press(k, val);
@@ -176,6 +191,66 @@ int main(int argc, char **argv) {
         if (!PNGImageFormat().writeImageToStream(img, stream))
             return 15;
         std::cout << "PASS MATCH active, GR needle and LED response during 950 blocks\n";
+    }
+    Processor legacy;
+
+    const unsigned char bytes[] = {
+        86,  67,  50,  33,  35,  2,   0,   0,   60,  63,  120, 109, 108, 32,  118, 101, 114, 115, 105, 111,
+        110, 61,  34,  49,  46,  48,  34,  32,  101, 110, 99,  111, 100, 105, 110, 103, 61,  34,  85,  84,
+        70,  45,  56,  34,  63,  62,  32,  60,  84,  117, 108, 99,  111, 109, 112, 114, 101, 115, 115, 111,
+        114, 32,  80,  114, 101, 61,  34,  48,  46,  51,  52,  57,  57,  57,  57,  57,  57,  52,  48,  51,
+        57,  53,  51,  53,  53,  34,  32,  80,  111, 115, 116, 61,  34,  48,  46,  51,  53,  57,  57,  57,
+        57,  57,  56,  52,  53,  48,  50,  55,  57,  50,  52,  34,  32,  72,  80,  70,  61,  34,  48,  46,
+        48,  34,  32,  76,  80,  70,  61,  34,  49,  46,  48,  34,  32,  68,  114, 105, 118, 101, 61,  34,
+        48,  46,  51,  56,  57,  57,  57,  57,  57,  56,  53,  54,  57,  52,  56,  56,  53,  51,  34,  32,
+        83,  97,  116, 76,  111, 119, 61,  34,  48,  46,  52,  48,  48,  48,  48,  48,  48,  48,  53,  57,
+        54,  48,  52,  54,  52,  53,  34,  32,  83,  97,  116, 76,  111, 77,  105, 100, 61,  34,  49,  46,
+        48,  34,  32,  83,  97,  116, 77,  105, 100, 61,  34,  49,  46,  48,  34,  32,  83,  97,  116, 72,
+        105, 77,  105, 100, 61,  34,  49,  46,  48,  34,  32,  83,  97,  116, 72,  105, 103, 104, 61,  34,
+        49,  46,  48,  34,  32,  69,  113, 76,  111, 119, 61,  34,  48,  46,  52,  52,  57,  57,  57,  57,
+        57,  53,  56,  50,  55,  54,  55,  52,  56,  55,  34,  32,  69,  113, 76,  111, 77,  105, 100, 61,
+        34,  48,  46,  53,  34,  32,  69,  113, 77,  105, 100, 61,  34,  48,  46,  53,  34,  32,  69,  113,
+        72,  105, 77,  105, 100, 61,  34,  48,  46,  53,  34,  32,  69,  113, 72,  105, 103, 104, 61,  34,
+        48,  46,  53,  34,  32,  84,  104, 114, 101, 115, 104, 111, 108, 100, 61,  34,  48,  46,  53,  34,
+        32,  65,  116, 116, 97,  99,  107, 61,  34,  48,  46,  56,  52,  57,  55,  55,  55,  50,  50,  49,
+        54,  55,  57,  54,  56,  55,  53,  34,  32,  82,  101, 108, 101, 97,  115, 101, 61,  34,  48,  46,
+        51,  55,  50,  55,  55,  49,  56,  50,  57,  51,  54,  54,  54,  56,  52,  34,  32,  75,  110, 101,
+        101, 61,  34,  48,  46,  50,  53,  34,  32,  82,  97,  116, 105, 111, 61,  34,  48,  46,  50,  53,
+        34,  32,  77,  105, 120, 61,  34,  49,  46,  48,  34,  32,  79,  117, 116, 112, 117, 116, 61,  34,
+        48,  46,  53,  54,  48,  48,  48,  48,  48,  48,  50,  51,  56,  52,  49,  56,  53,  56,  34,  32,
+        77,  97,  116, 99,  104, 61,  34,  48,  46,  48,  34,  32,  76,  105, 109, 105, 116, 101, 114, 61,
+        34,  48,  46,  48,  34,  32,  67,  101, 105, 108, 105, 110, 103, 61,  34,  48,  46,  57,  49,  54,
+        54,  54,  54,  54,  56,  54,  53,  51,  52,  56,  56,  49,  54,  34,  32,  112, 111, 115, 116, 86,
+        105, 101, 119, 61,  34,  49,  34,  32,  101, 113, 86,  105, 101, 119, 61,  34,  49,  34,  32,  105,
+        110, 112, 117, 116, 77,  101, 116, 101, 114, 61,  34,  48,  34,  47,  62,  0};
+    for (int i = SatEqMix; i < Count; i++)
+        legacy.params[i]->setValueNotifyingHost(i == SatEqMix ? 0 : 1);
+    legacy.setStateInformation(bytes, sizeof(bytes));
+    for (int i = SatEqMix; i < Count; i++)
+        if (legacy.params[i]->getValue() != (i == SatEqMix ? 1 : 0))
+            return 19;
+    if (!legacy.eq || !legacy.post)
+        return 20;
+    std::cout << "PASS 1.0.0 state restores new defaults and old views, new parameters roundtrip\n";
+    if (argc > 3) {
+        std::ifstream ref(argv[3], std::ios::binary);
+        legacy.prepareToPlay(48000, 512);
+        AudioBuffer<float> data(2, 512);
+        float residual = 0;
+        for (int k = 0; k < 100; k++) {
+            for (int i = 0; i < 512; i++)
+                for (int j = 0; j < 2; j++)
+                    data.setSample(j, i, .32f * std::sin((i + 512 * k) * .11f + j));
+            legacy.processBlock(data, midi);
+            float orig[512];
+            if (!ref.read((char *)orig, sizeof(orig)))
+                return 21;
+            for (int i = 0; i < 512; i++)
+                residual = std::max(residual, std::abs(orig[i] - data.getSample(0, i)));
+        }
+        std::cout << "1.0.0 render residual " << residual << "\n";
+        if (residual > 1.e-6)
+            return 22;
     }
     return 0;
 }

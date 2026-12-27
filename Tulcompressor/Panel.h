@@ -129,7 +129,8 @@ struct Panel final : AudioProcessorEditor, private Timer {
         g.addTransform(AffineTransform::scale(getWidth() / float(W), getHeight() / float(H)));
         g.drawImageAt(base, 0, 0);
         for (int i = 0; i < 4; i++) {
-            float x = centres[i], light = std::clamp(power[i].value, 0.f, 1.f), y = 153 + 3 * light;
+            float x = centres[i], light = std::clamp(power[i].value, 0.f, 1.f),
+                  y = (i == 2 ? 133.f : 153.f) + 3 * light;
             frame(g, {x - 22, y - 20, 44, 40}, light);
             g.setColour(ink);
             Path ring;
@@ -230,7 +231,7 @@ struct Panel final : AudioProcessorEditor, private Timer {
         float x = e.position.x * W / getWidth(), y = e.position.y * H / getHeight();
         auto hit = [&](float l, float t, float w, float h) { return Rect(l, t, w, h).contains(x, y); };
         for (int i = 0; i < 4; i++)
-            if (hit(centres[i] - 24, 129, 48, 53)) {
+            if (hit(centres[i] - 24, i == 2 ? 111 : 129, 48, 53)) {
                 press(BypassInput + i, 1 - read(BypassInput + i));
                 sync(clockNow());
                 repaint();

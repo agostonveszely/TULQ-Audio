@@ -25,3 +25,6 @@ add_executable(PanelTests PanelTests.cpp)
 target_include_directories(PanelTests PRIVATE $<TARGET_PROPERTY:Tulcompressor,INCLUDE_DIRECTORIES>)
 target_link_libraries(PanelTests PRIVATE Tulcompressor)
 add_test(NAME Panel COMMAND PanelTests)
+
+add_executable(UpdateTests UpdateTests.cpp)
+add_test(NAME Update COMMAND UpdateTests)

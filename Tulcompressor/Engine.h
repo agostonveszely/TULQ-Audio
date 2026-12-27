@@ -132,7 +132,8 @@ struct Engine {
         if (original.index != 50)
             return;
         double a = original.integrated(), b = processed.integrated();
-        if (!invalidMeasurement && useful >= 5 && std::isfinite(a) && std::isfinite(b) && a > -60 && b > -60) {
+        if (!invalidMeasurement && useful >= 5 && std::isfinite(a) && std::isfinite(b) && a > -60 &&
+            b > -60) {
             float result = float(std::clamp(a - b, -12., 12.));
             correction = result;
             matchRamp.set(result, matchSamples);
@@ -277,7 +278,8 @@ struct Engine {
             out = gain(v[Output]);
             for (int i = 0; i < n; i++) {
                 auto &c = ch[i];
-                if (!std::isfinite(data[i][j]) && playing) invalidMeasurement=true;
+                if (!std::isfinite(data[i][j]) && playing)
+                    invalidMeasurement = true;
                 float input = sane(data[i][j]);
                 peak[i] = std::max(peak[i], std::abs(input));
                 c.raw.add(input);
