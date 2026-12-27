@@ -1,15 +1,15 @@
 Hz 44100 latency 152 samples PASS unity max error 1.59178e-14
-PASS linked stereo, wall ms per second 39.917
+PASS linked stereo, wall ms per second 36.9218
 Hz 48000 latency 160 samples PASS unity max error 3.62803e-15
-PASS linked stereo, wall ms per second 31.7676
+PASS linked stereo, wall ms per second 32.6634
 Hz 88200 latency 240 samples PASS unity max error 6.39995e-15
-PASS linked stereo, wall ms per second 57.4336
+PASS linked stereo, wall ms per second 59.5095
 Hz 96000 latency 256 samples PASS unity max error 8.30741e-15
-PASS linked stereo, wall ms per second 103.22
+PASS linked stereo, wall ms per second 65.4103
 Hz 176400 latency 416 samples PASS unity max error 1.19184e-13
-PASS linked stereo, wall ms per second 191.836
+PASS linked stereo, wall ms per second 118.843
 Hz 192000 latency 448 samples PASS unity max error 1.29653e-13
-PASS linked stereo, wall ms per second 150.339
+PASS linked stereo, wall ms per second 129.65
 PASS filter at cutoff/centre dB -3.0103
 PASS filter at cutoff/centre dB -3.0103
 PASS filter at cutoff/centre dB 3
@@ -23,7 +23,7 @@ PASS GR for +12 dB 11.4
 PASS 10ms attack GR 5.68909
 PASS 100ms release GR 2.0929
 PASS soft knee centre GR 0.75
-PASS 997Hz mono LUFS -15.0517
+PASS 997Hz mono LUFS -15.0516
 PASS MATCH dB -6
 PASS silence rejected 0
 Drive 0 PASS H2+H3 percent 1.01472e-08
@@ -42,17 +42,144 @@ PASS sum of isolated SAT residuals max error 5.96046e-08
 PASS dry alignment 1
 source 997 PASS 16x peak dBTP -1.09995
 source 11000 PASS 16x peak dBTP -1.09442
-source 18000 PASS 16x peak dBTP -1.10156
+source 18000 PASS 16x peak dBTP -1.10157
 source 0 PASS 16x peak dBTP -1.07206
 source -1 PASS 16x peak dBTP -1.10003
 PASS block partition independence 1
 PASS automation and nonfinite input stress 1
 PASS external PCM dBTP -2.41186
+Hz 44100
+PASS SAT/EQ bypass equals local dry 0.225253
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 5.96046e-08
+PASS global dry 0
+PASS 5s unity, target dB -12
+PASS ramp samples 17640
+PASS remeasure held dB -12
+PASS disabled unity 0
+PASS bypass samples 882
+PASS bypass samples 882
+PASS bypass samples 882
+PASS bypass samples 882
+Hz 48000
+PASS SAT/EQ bypass equals local dry 0.225258
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 5.96046e-08
+PASS global dry 0
+PASS 5s unity, target dB -12
+PASS ramp samples 19200
+PASS remeasure held dB -12
+PASS disabled unity 0
+PASS bypass samples 960
+PASS bypass samples 960
+PASS bypass samples 960
+PASS bypass samples 960
+Hz 88200
+PASS SAT/EQ bypass equals local dry 0.224977
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 5.96046e-08
+PASS global dry 0
+PASS 5s unity, target dB -12
+PASS ramp samples 35280
+PASS remeasure held dB -12
+PASS disabled unity 0
+PASS bypass samples 1764
+PASS bypass samples 1764
+PASS bypass samples 1764
+PASS bypass samples 1764
+Hz 96000
+PASS SAT/EQ bypass equals local dry 0.225005
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 5.96046e-08
+PASS global dry 0
+PASS 5s unity, target dB -12
+PASS ramp samples 38400
+PASS remeasure held dB -12
+PASS disabled unity 0
+PASS bypass samples 1920
+PASS bypass samples 1920
+PASS bypass samples 1920
+PASS bypass samples 1920
+Hz 176400
+PASS SAT/EQ bypass equals local dry 0.225011
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 5.96046e-08
+PASS global dry 0
+PASS 5s unity, target dB -12
+PASS ramp samples 70560
+PASS remeasure held dB -12
+PASS disabled unity 0
+PASS bypass samples 3528
+PASS bypass samples 3528
+PASS bypass samples 3528
+PASS bypass samples 3528
+Hz 192000
+PASS SAT/EQ bypass equals local dry 0.225028
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 2.98023e-08
+PASS parallel mix residual 5.96046e-08
+PASS global dry 0
+PASS 5s unity, target dB -12
+PASS ramp samples 76800
+PASS remeasure held dB -12
+PASS disabled unity 0
+PASS bypass samples 3840
+PASS bypass samples 3840
+PASS bypass samples 3840
+PASS bypass samples 3840
+PASS loud heavy stereo activation vs untouched, max error 0
+PASS loud heavy stereo activation vs untouched, max error 0
+PASS invalid/low data rejected 0
+PASS invalid/low data rejected 1
+PASS invalid/low data rejected 2
+PASS invalid/low data rejected 3
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS section combination residual 0
+PASS limiter independent dBTP -1.09982
+PASS rapid MATCH and output switch max sample step 0.000441998
+PASS automation retained after bypass 86.9989
+44100 Hz 1 channels PASS rapid automation block identity 1
+44100 Hz 2 channels PASS rapid automation block identity 1
+PASS opposing PRE/POST rapid bypass residual 4.47035e-08
+48000 Hz 1 channels PASS rapid automation block identity 1
+48000 Hz 2 channels PASS rapid automation block identity 1
+PASS opposing PRE/POST rapid bypass residual 4.47035e-08
+96000 Hz 1 channels PASS rapid automation block identity 1
+96000 Hz 2 channels PASS rapid automation block identity 1
+PASS opposing PRE/POST rapid bypass residual 4.47035e-08
+192000 Hz 1 channels PASS rapid automation block identity 1
+192000 Hz 2 channels PASS rapid automation block identity 1
+PASS opposing PRE/POST rapid bypass residual 2.98023e-08
+BypassInput PASS max consecutive step 0.000143096
+BypassSatEq PASS max consecutive step 8.73357e-05
+BypassComp PASS max consecutive step 0.000479311
+BypassOutput PASS max consecutive step 9.86904e-05
 PASS parameter and MATCH state round trip, motor recall, interruption, reversal, frame rates, bank independence
-PASS AUv2 stereo impulse at 48 kHz, sample 160
-PASS VST3 factory Tulcompressor Audio Module Class
-PASS stereo VST3/AU impulse null within 1e-6, VST3 latency 160 samples
 PASS 500 blocks during PRE/POST and SAT/EQ switching, max error 0
 PASS simulated mouse drag during recall, fine control, double-click, limiter, input meter, ratio
 PASS MATCH active, GR needle and LED response during 950 blocks
+PASS 1.0.0 state restores new defaults and old views, new parameters roundtrip
+1.0.0 render residual 0
+PASS AUv2 stereo impulse at 48 kHz, sample 160
+PASS VST3 factory Tulcompressor Audio Module Class
+PASS stereo VST3/AU impulse null within 1e-6, VST3 latency 160 samples
 80 gated tone tests peak -1.08582 dBTP, over ceiling 0

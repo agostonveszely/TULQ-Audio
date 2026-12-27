@@ -1,50 +1,29 @@
-# Tulcompressor · Mérési jegyzőkönyv
+# Tulcompressor 1.1.0 · Műszaki jelentés
 
-A mérések 2026. december 27-én készültek. A nyers adatok a measurements.txt fájlban találhatók. A tesztelt fejlesztői kiadás nem kapott DAW- vagy szabványtanúsítást.
+2026. december 28. • TULQ Audio • [Forrás a fordításkor](https://github.com/agostonveszely/TULQ-Audio/commit/8c669ae7bf1cc41cc5b2a38460df78413f96e5c9)
 
-## Fordítás és betöltés
+## A MATCH hibája
 
-| Cél | Eredmény |
+Az 1.0.0 az új mérés kezdetén törölte a már érvényes csillapítást. Az általános, 6 ms időállandójú simítással a −12 dB-es korrekció 48 kHz-en 480 minta alatt −2,27 dB-re változott. Ez 10 ms alatt 9,73 dB erősödést jelentett. A mérés végi korrekció és a kikapcsolás is ezt a gyors átmenetet használta. Ettől független hiba volt, hogy az öt másodperc alatt képződő 47 átfedő ablakhoz csak 46 hely volt lefoglalva. Az utolsó írás túllépte a tömb határát. Ez a mérés végén történt, nem magyarázza önmagában a kattintás pillanatában észlelt hibát. Az első bekapcsoláskor jelzett pattanást az eredeti DAW-munkamenet nélkül nem sikerült külön reprodukálni.
+
+Az 1.1.0-ban a MATCH kikapcsolt alapállapotból 0 dB-en indul. Shift+kattintásra az új mérés rögzíti az aktuálisan hallható korrekciót. Eredményt csak öt lejátszott másodperc után alkalmaz. A korrekció legfeljebb ±12 dB, beállása és kikapcsolása mintánként számolt, 400 ms-os simított átmenet. Az új mérés nem törli a limiter előretekintő pufferét. A mérő 47 ablakot tárol, és a megtelt puffert írás ellen védi. Mindkét ágban −60 LUFS feletti integrált szint és legalább öt közös, megfelelő energiájú 100 ms-os rész szükséges. Érvénytelen bemenet, csend vagy elégtelen adat esetén új korrekció nem lép életbe.
+
+## Új vezérlők
+
+A DRIVE melletti MIX a szűrők utáni, 32 mintával késleltetett jelet keveri lineárisan a teljes SAT/EQ kimenettel. A globális MIX helye változatlan. Az INPUT, SAT/EQ, COMPRESSOR és OUTPUT kapcsolója 20 ms alatt vált. A PRE és POST átmenete ugyanazt az időben igazított súlyt használja dB-ben. A szűrők, a kompresszor és a limiter belső állapotai folyamatosan frissülnek. Az eredeti 25 paraméter után öt új, 2-es verziójelű paraméter következik. A régi állapot helyi MIX értéke 100%, mind a négy fokozat aktív.
+
+## Mérések
+
+| Próba | Eredmény |
 |---|---|
-| macOS 15.6, arm64, AUv2 | Release elkészült. Ad hoc aláírás ellenőrizve. Közvetlenül meghívott AUv2 interfészen sztereó impulzus feldolgozva. |
-| macOS 15.6, arm64, VST3 | Release elkészült. Ad hoc aláírás ellenőrizve. A VST3 factory, az IComponent és az IAudioProcessor betöltődött. |
-| Windows x64, VST3 | A [GitHub Actions futás](https://github.com/agostonveszely/TULQ-Audio/actions/runs/52175624540) Release fordítása, DSP- és paneltesztje sikerült. [Windows x64 ZIP](https://github.com/agostonveszely/TULQ-Audio/actions/runs/52175624540/artifacts/18000879938). Külön Windows DAW-teszt nem történt. |
+| Hangos sztereó jel, DRIVE 94%, THRESHOLD −36 dB, OUTPUT +15 dB | A MATCH aktiválását követő öt másodpercben a maximális eltérés a MATCH nélküli példányhoz képest 0, limiterrel és nélküle is. |
+| Újramérés −12 dB korrekció mellett | −12 dB maradt. Csend, rövid impulzus, nagyon halk és nem véges bemenet esetén a mérés elutasítva. |
+| 44,1 / 48 / 88,2 / 96 / 176,4 / 192 kHz | A MATCH átmenete 400 ms, a szekcióké 20 ms. A késleltetés rendre 152, 160, 240, 256, 416, 448 minta. |
+| Helyi MIX 0 / 25 / 50 / 75 / 100% | A száraz végpont megegyezett a SAT/EQ bypass jelével. A köztes arányok számított és mért eltérése legfeljebb 5,97 × 10⁻⁸. |
+| Mind a 16 kapcsolóállás | A négy szekció kombinációinak összehasonlítása sikerült. OUTPUT bypass mellett −1 dBTP-es plafonnál −1,100 dBTP volt a mért csúcs. |
+| Gyors automatizálás | Mono és sztereó, négy mintavételi frekvencia. Ugyanazon eseményeknél 31 és 1024 mintás maximális blokkmérettel azonos kimenet. A négy külön kapcsoló állandó tesztjelén a legnagyobb egymást követő mintakülönbség 0,000480 alatt maradt. |
+| Állapot és kezelőfelület | Tényleges 1.0.0 állapot visszatöltése után 51 200 bal oldali mintán nulla eltérés. Az új paraméterek mentése és visszatöltése, a négy kapcsoló, a motoros váltások és a megszakított húzás tesztje sikerült. |
+| Apple Silicon AUv2 és VST3 | Mindkét natív Release csomag betöltődött. Sztereó impulzus 48 kHz-en a 160. mintán. Formátumok közötti hiba 10⁻⁶ alatt. Az UpdateTests AddressSanitizer és UndefinedBehaviorSanitizer futása hibamentes. |
+| Windows x64 VST3 | A [Windows-fordítás](https://github.com/agostonveszely/TULQ-Audio/actions/runs/52187755594), a CTest és a [VST3 csomag](https://github.com/agostonveszely/TULQ-Audio/actions/runs/52187755594/artifacts/18005649541) feltöltése sikerült. Windows DAW-ban külön nem vizsgáltuk. |
 
-A MacCheck ugyanazt a 0,25 amplitúdójú impulzust küldte mindkét csatornára 48 kHz-en, 512 mintás blokkal. A jel a 160. mintán jelent meg. A két plugin közötti eltérés a teljes blokkon 10⁻⁶ alatt maradt. Ez az ellenőrzés kihagyta az operációs rendszer pluginregisztrációját. A gyári komponenskeresést, az auval vizsgálatot, a DAW-ok automatizálási módjait és az offline exportot külön hostban még ellenőrizni kell.
-
-## DSP
-
-| Mérés | Eredmény |
-|---|---|
-| Alaphelyzeti átvitel | Hat mintavételi frekvencián a késleltetés levonása után a maximális abszolút hiba 1,30 × 10⁻¹³ alatt maradt. |
-| HPF, LPF | 1 kHz-es határfrekvencián mindkét szűrő −3,0103 dB. |
-| EQ | +6 dB beállítással a két polcszűrő fordulópontján +3 dB, a haranggörbe közepén +6 dB. A teszt a közös szűrőtervező függvényt vizsgálja. |
-| DRIVE | 997 Hz, 0,25 csúcsamplitúdó. A második és harmadik felharmonikus együttes aránya 10, 50 és 100% állásban 1,14%, 22,30% és 33,00%. Ez nem teljes THD+N mérés. |
-| SAT | A külön megmért öt sáv maradékjelét összegezve 5,96 × 10⁻⁸ maximális eltérés a teljes szaturációhoz képest. Mindegyik sáv külön megváltoztatta a kimenetet. |
-| MIX | 0%-on a késleltetett eredeti jel visszaállt, miközben mindkét bemeneti erősítés +12 dB volt. |
-| Kompresszor | 12 dB túllépésnél a statikus csillapítás a növekvő ratio sorrendjében 6, 9, 10,5, 11 és 11,4 dB. A 9 dB-es célértékre 10 ms alatt 5,689 dB-ig jutott, majd 100 ms alatt 2,093 dB-re állt vissza. |
-| MATCH | Öt másodperc 997 Hz-es mono szinusz 0,25 amplitúdóval −15,0517 LUFS. A +6 dB-es OUTPUT pontosan −6 dB korrekciót adott. Az öt másodperc csendet elutasította. |
-| Limiter | −1 dBTP plafonnal 997 Hz, 11 kHz, 18 kHz, zaj és impulzus esetén a legmagasabb érték −1,072 dBTP volt. A további 80 megszakított szinuszpróba legmagasabb értéke −1,086 dBTP. Az ellenőrzés 16-szoros sinc interpolációval történt. |
-| Külső hangminta | A macOS Glass rendszerhang 48 kHz-es mono PCM változatán 50% DRIVE, −20 dB THRESHOLD, +12 dB OUTPUT és aktív limiter mellett −2,412 dBTP. A tesztcsomag nem tartalmazza a hangfelvételt. |
-| Stabilitás | A változó blokkok és az egybefüggő render azonos eredményt adtak. 700 véletlen paraméterváltás és nem véges bemeneti minták mellett is véges volt a kimenet. A DSP külön AddressSanitizer és UndefinedBehaviorSanitizer futása hibajelzés nélkül zárult. |
-
-## Késleltetés és futásidő
-
-Egy másodpercnyi kétcsatornás jel egyetlen Release futása aktív szűrőkkel, szaturációval, kompresszorral és limiterrel. Az eltelt időt az aktuális gépterhelés is befolyásolja. Az adatok nem garantálják egy kis pufferű DAW-projekt határidőinek teljesítését.
-
-| Hz | Késleltetés mintában | Eltelt ms |
-|---:|---:|---:|
-| 44 100 | 152 | 39,92 |
-| 48 000 | 160 | 31,77 |
-| 88 200 | 240 | 57,43 |
-| 96 000 | 256 | 103,22 |
-| 176 400 | 416 | 191,84 |
-| 192 000 | 448 | 150,34 |
-
-## Felület és állapot
-
-- Két példány 500 darab 256 mintás blokkját hasonlítottuk össze azonos hangparaméterekkel. Az egyik példányon hét blokkonként PRE/POST, kilenc blokkonként SAT/EQ kattintást szimuláltunk. A kimeneti eltérés nulla volt.
-- A motor célba ért 30, 60 és 120 Hz-es szimulált időlépésekkel. Az irányváltás folytonos maradt. A megszakítás közbeni Shift-húzás a kiválasztott bankot módosította. A dupla kattintás, a limiter, az IN és a ratio gombja is átment a teszten.
-- A mentett állapot új példányban visszaállította a paramétereket, a nézeteket és a −4,5 dB-es MATCH értéket. 950 tesztblokk alatt működött a MATCH aktiválása, a GR mutató és a szintkijelző. A képernyőkép a tényleges szerkesztőt mutatja.
-- Nem történt teljes körű, több DAW-ra kiterjedő zenei meghallgatás, szabványos EBU tesztkészlettel való hitelesítés, valamint fizikai kijelzőn képkockaidő- és színmérés. A stúdióhasználat előtti következő lépés a saját DAW-ban végzett ellenőrzés.
-
+A nyers mérési sorok a measurements.txt fájlban találhatók. A mérések programozott próbák. A konkrét Logic-munkamenet, a több DAW-ban végzett zenei meghallgatás és a telepítés utáni auval vizsgálat nem része az ellenőrzésnek. A Mac-csomagok ad hoc aláírást kaptak, Apple-notarizáció nélkül.
